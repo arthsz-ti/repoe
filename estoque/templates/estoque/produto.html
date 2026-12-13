@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}{{ item.produto.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'produtos' %}">← produtos</a></p>
+<h1>{{ item.produto.nome }}</h1>
+<p class="sub">{{ item.produto.sku }} · {{ item.produto.categoria }} · fornecedor {{ item.produto.fornecedor }} (entrega em {{ item.produto.fornecedor.prazo_entrega_dias }} dias)</p>
+<div id="corpo">{% include "estoque/parciais/produto_corpo.html" %}</div>
+{% endblock %}

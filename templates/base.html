@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Repõe{% endblock %} · Repõe</title>
+  <link rel="stylesheet" href="{% static 'css/repoe.css' %}">
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% if user.is_authenticated %}
+<header class="topo">
+  <div class="conteudo">
+    <a class="marca" href="{% url 'painel' %}">repõe<span>estoque que avisa</span></a>
+    {% with r=request.resolver_match.url_name %}
+    <nav>
+      <a href="{% url 'painel' %}" class="{% if r == 'painel' %}ativo{% endif %}">Painel</a>
+      <a href="{% url 'produtos' %}" class="{% if r == 'produtos' or r == 'produto' %}ativo{% endif %}">Produtos</a>
+      <a href="{% url 'compras' %}" class="{% if r == 'compras' %}ativo{% endif %}">Lista de compra</a>
+      <a href="/api/">API</a>
+    </nav>
+    {% endwith %}
+    <form class="usuario" method="post" action="{% url 'logout' %}">{% csrf_token %}
+      {{ user.get_username }} · <button type="submit">sair</button>
+    </form>
+  </div>
+</header>
+{% endif %}
+<main class="conteudo">
+  {% block conteudo %}{% endblock %}
+</main>
+</body>
+</html>

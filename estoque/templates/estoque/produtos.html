@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<h1>Produtos</h1>
+<p class="sub">Ordenados por urgência. A linha tracejada no gráfico é a demanda diária prevista.</p>
+<form class="filtros" hx-get="{% url 'produtos' %}" hx-target="#tabela" hx-trigger="input changed delay:300ms from:input, change from:select" hx-push-url="true">
+  <input class="campo" type="search" name="q" value="{{ busca }}" placeholder="Buscar por nome, SKU ou categoria">
+  <select class="campo" name="situacao">
+    <option value="">Todas as situações</option>
+    {% for s in situacoes %}<option value="{{ s.value }}" {% if filtro == s.value %}selected{% endif %}>{{ s.rotulo }}</option>{% endfor %}
+  </select>
+</form>
+<section class="bloco" id="tabela">
+  {% include "estoque/parciais/tabela_produtos.html" %}
+</section>
+{% endblock %}

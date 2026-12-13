@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load repoe %}
+{% block titulo %}Lista de compra{% endblock %}
+{% block conteudo %}
+<div class="fornecedor">
+  <div><h1>Lista de compra sugerida</h1>
+  <p class="sub">{{ hoje|date:"d/m/Y" }} · total estimado {{ total|brl }}</p></div>
+  <a class="botao secundario" href="{% url 'compras_csv' %}">Baixar CSV</a>
+</div>
+{% for fornecedor, g in grupos.items %}
+<section class="bloco">
+  <div class="fornecedor"><h2>{{ fornecedor.nome }}</h2>
+    <span>entrega em {{ fornecedor.prazo_entrega_dias }} dias · <b>{{ g.total|brl }}</b></span></div>
+  <table>
+    <thead><tr><th>Produto</th><th>Situação</th><th class="n">Saldo</th><th class="n">Dura</th>
+      <th class="n">Comprar</th><th class="n">Custo</th></tr></thead>
+    <tbody>
+    {% for i in g.itens %}
+      <tr><td><a href="{% url 'produto' i.produto.sku %}">{{ i.produto.nome }}</a><small>{{ i.produto.sku }}</small></td>
+        <td><span class="selo {{ i.analise.situacao.value }}">{{ i.analise.situacao.rotulo }}</span></td>
+        <td class="n">{{ i.produto.saldo|qtd }} {{ i.produto.unidade }}</td>
+        <td class="n">{{ i.analise.cobertura_dias|dias }}</td>
+        <td class="n"><b>{{ i.analise.sugestao_compra|qtd }} {{ i.produto.unidade }}</b></td>
+        <td class="n">{{ i.custo_sugestao|brl }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% empty %}
+<section class="bloco"><p class="vazio">Nada para comprar agora.</p></section>
+{% endfor %}
+{% endblock %}

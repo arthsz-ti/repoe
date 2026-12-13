@@ -1,0 +1,21 @@
+{% load repoe %}
+{% if itens %}
+<table>
+  <thead><tr><th>Produto</th><th>Situação</th><th>Vendas (8 semanas)</th><th class="n">Saldo</th>
+    <th class="n">Vende/dia</th><th class="n">Ponto de pedido</th><th class="n">Dura</th><th class="n">Comprar</th></tr></thead>
+  <tbody>
+  {% for i in itens %}
+    <tr>
+      <td><a href="{% url 'produto' i.produto.sku %}">{{ i.produto.nome }}</a><small>{{ i.produto.sku }} · {{ i.produto.categoria }}</small></td>
+      <td><span class="selo {{ i.analise.situacao.value }}">{{ i.analise.situacao.rotulo }}</span></td>
+      <td>{% minigrafico i.vendas 168 30 i.analise.previsao.demanda_dia %}</td>
+      <td class="n">{{ i.produto.saldo|qtd }} {{ i.produto.unidade }}</td>
+      <td class="n">{{ i.analise.previsao.demanda_dia|qtd }}</td>
+      <td class="n">{{ i.analise.ponto_pedido|qtd }}</td>
+      <td class="n">{{ i.analise.cobertura_dias|dias }}</td>
+      <td class="n">{% if i.analise.sugestao_compra %}<b>{{ i.analise.sugestao_compra|qtd }}</b>{% else %}–{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vazio">Nenhum produto encontrado.</p>{% endif %}

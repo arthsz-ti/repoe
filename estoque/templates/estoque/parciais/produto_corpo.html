@@ -1,0 +1,44 @@
+{% load repoe %}
+{% with a=item.analise p=item.produto %}
+<section class="bloco">
+  <div class="fornecedor"><h2>Reposição</h2><span class="selo {{ a.situacao.value }}">{{ a.situacao.rotulo }}</span></div>
+  <div class="numeros">
+    <div><b>{{ p.saldo|qtd }} {{ p.unidade }}</b><span>saldo atual</span></div>
+    <div><b>{{ a.previsao.demanda_dia|qtd }}/dia</b><span>demanda prevista{% if a.previsao.tendencia_dia > 0.01 %} ↗{% elif a.previsao.tendencia_dia < -0.01 %} ↘{% endif %}</span></div>
+    <div><b>{{ a.cobertura_dias|dias }}</b><span>até acabar</span></div>
+    <div><b>{{ a.estoque_seguranca|qtd }}</b><span>estoque de segurança</span></div>
+    <div><b>{{ a.ponto_pedido|qtd }}</b><span>ponto de pedido</span></div>
+    <div><b>{{ a.sugestao_compra|qtd }}</b><span>comprar agora{% if p.lote_minimo > 1 %} (lote de {{ p.lote_minimo|qtd }}){% endif %}</span></div>
+  </div>
+  <p style="margin-top: 16px">{% minigrafico item.vendas 1100 90 a.previsao.demanda_dia %}</p>
+  <p class="explica">Vendas diárias das últimas 8 semanas. Com o fornecedor levando {{ p.fornecedor.prazo_entrega_dias }} dias,
+    o pedido deve sair quando o saldo chegar a {{ a.ponto_pedido|qtd }} {{ p.unidade }}: a demanda do prazo mais uma margem
+    para cobrir 95% das variações de venda.</p>
+</section>
+
+<section class="bloco">
+  <h2>Registrar movimento</h2>
+  {% if messages %}{% for m in messages %}<div class="mensagem">{{ m }}</div>{% endfor %}{% endif %}
+  <form class="form-linha" method="post" action="{% url 'registrar_movimento' p.sku %}"
+        hx-post="{% url 'registrar_movimento' p.sku %}" hx-target="#corpo">
+    {% csrf_token %}
+    <div><label>Tipo</label>{{ form.tipo }}</div>
+    <div><label>Quantidade ({{ p.unidade }})</label>{{ form.quantidade }}{% for e in form.quantidade.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>
+    <div><label>Observação</label>{{ form.observacao }}</div>
+    <button class="botao" type="submit">Registrar</button>
+  </form>
+</section>
+
+<section class="bloco">
+  <h2>Últimos movimentos</h2>
+  <table>
+    <thead><tr><th>Data</th><th>Tipo</th><th class="n">Quantidade</th><th>Observação</th></tr></thead>
+    <tbody>
+    {% for m in movimentos %}
+      <tr><td>{{ m.data|date:"d/m/Y H:i" }}</td><td>{{ m.get_tipo_display }}</td>
+          <td class="n">{{ m.quantidade|qtd }}</td><td>{{ m.observacao }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="vazio">Sem movimentos.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endwith %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load repoe humanize %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<h1>Estoque de hoje</h1>
+<p class="sub">{{ total_produtos }} produtos ativos · previsão recalculada a cada acesso com as vendas das últimas 8 semanas.</p>
+
+<section class="cards">
+  <div class="card {% if contagem.ruptura %}alerta{% endif %}">
+    <div class="valor">{{ contagem.ruptura }}</div><div class="rotulo">produtos em falta</div></div>
+  <div class="card"><div class="valor" style="color: var(--critico)">{{ contagem.critico }}</div>
+    <div class="rotulo">críticos: acabam antes do pedido chegar</div></div>
+  <div class="card"><div class="valor" style="color: var(--repor)">{{ contagem.repor }}</div>
+    <div class="rotulo">abaixo do ponto de pedido</div></div>
+  <div class="card"><div class="valor">{{ custo_compra|brl }}</div>
+    <div class="rotulo">lista de compra sugerida · {{ fornecedores_compra }} fornecedor{{ fornecedores_compra|pluralize:"es" }}</div></div>
+  <div class="card"><div class="valor">{{ valor_estoque|brl }}</div><div class="rotulo">valor em estoque (custo)</div></div>
+</section>
+
+<div class="grade">
+  <section class="bloco">
+    <div class="fornecedor"><h2>O que precisa de atenção</h2><a href="{% url 'compras' %}">ver lista de compra →</a></div>
+    {% if urgentes %}
+    <table>
+      <thead><tr><th>Produto</th><th>Situação</th><th class="n">Saldo</th><th class="n">Vende/dia</th>
+        <th class="n">Dura</th><th class="n">Comprar</th></tr></thead>
+      <tbody>
+      {% for i in urgentes %}
+        <tr>
+          <td><a href="{% url 'produto' i.produto.sku %}">{{ i.produto.nome }}</a><small>{{ i.produto.fornecedor }} · prazo {{ i.produto.fornecedor.prazo_entrega_dias }} d</small></td>
+          <td><span class="selo {{ i.analise.situacao.value }}">{{ i.analise.situacao.rotulo }}</span></td>
+          <td class="n">{{ i.produto.saldo|qtd }} {{ i.produto.unidade }}</td>
+          <td class="n">{{ i.analise.previsao.demanda_dia|qtd }}</td>
+          <td class="n">{{ i.analise.cobertura_dias|dias }}</td>
+          <td class="n"><b>{{ i.analise.sugestao_compra|qtd }}</b></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vazio">Nada urgente. 🎉</p>{% endif %}
+  </section>
+
+  <div>
+    <section class="bloco">
+      <h2>Dinheiro parado</h2>
+      {% for i in excesso %}
+        <p style="margin: 6px 0"><a href="{% url 'produto' i.produto.sku %}">{{ i.produto.nome }}</a><br>
+        <small style="color: var(--suave)">estoque para {{ i.analise.cobertura_dias|dias }} · {{ i.produto.valor_em_estoque|brl }}</small></p>
+      {% empty %}<p class="vazio">Nenhum produto com excesso.</p>{% endfor %}
+    </section>
+    <section class="bloco">
+      <h2>Últimos movimentos</h2>
+      <table><tbody>
+      {% for m in movimentos %}
+        <tr><td>{{ m.produto.nome }}<small>{{ m.get_tipo_display }} · {{ m.data|naturaltime }}</small></td>
+            <td class="n">{{ m.quantidade|qtd }}</td></tr>
+      {% endfor %}
+      </tbody></table>
+    </section>
+  </div>
+</div>
+{% endblock %}
