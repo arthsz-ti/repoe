@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: repoe
+      POSTGRES_USER: repoe
+      POSTGRES_PASSWORD: repoe
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repoe"]
+      interval: 3s
+      retries: 10
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgres://repoe:repoe@db:5432/repoe
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: troque-esta-chave-em-producao
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,web
+      REPOE_DEMO: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dados:
