@@ -25,6 +25,12 @@
     {% endfor %}
     </tbody>
   </table>
+  <details class="pedido">
+    <summary>Pedido pronto para enviar</summary>
+    <textarea class="campo" rows="{{ g.itens|length|add:5 }}" aria-label="Pedido para {{ fornecedor.nome }}">{{ g.mensagem }}</textarea>
+    <p class="acoes"><button class="botao" type="button" data-copiar>Copiar</button>
+      <a class="botao secundario" data-whatsapp href="https://wa.me/?text={{ g.mensagem|urlencode:"" }}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>
+  </details>
 </section>
 {% empty %}
 <section class="bloco"><p class="vazio">Nada para comprar agora.</p></section>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load repoe l10n %}
+{% block titulo %}Preço de {{ produto.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'produto' produto.sku %}">← {{ produto.nome }}</a></p>
+<h1>Calcular preço</h1>
+<p class="sub">{{ produto.nome }} · {{ produto.sku }}. As porcentagens são sobre o preço de venda.</p>
+{% for m in messages %}<div class="mensagem {{ m.tags }}">{{ m }}</div>{% endfor %}
+<div class="grade igual">
+  <section class="bloco">
+    <h2>Dados do produto</h2>
+    <form method="get">
+      <div class="campos">
+      {% for campo in form %}
+        <div><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}
+          {% for e in campo.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>
+      {% endfor %}
+      </div>
+      {% for e in form.non_field_errors %}<p class="erro">{{ e }}</p>{% endfor %}
+      <p class="acoes"><button class="botao" type="submit">Calcular</button></p>
+    </form>
+  </section>
+  {% if sugerido %}
+  <section class="bloco">
+    <h2>Preço sugerido</h2>
+    <p class="preco-grande">{{ sugerido.preco|brl }}</p>
+    <p class="sub">Sobram {{ sugerido.lucro|brl }} a cada {{ produto.get_unidade_display }}.</p>
+    {% if atual %}
+    <p>Hoje custa {{ atual.preco|brl }}, com estas taxas
+      {% if atual.lucro < 0 %}<b class="erro">dá prejuízo ({{ atual.lucro|brl }})</b>{% else %}sobram <b>{{ atual.lucro|brl }}</b> ({{ atual.margem|qtd }}%){% endif %}.</p>
+    {% endif %}
+    <form class="salvar-preco" method="post">{% csrf_token %}
+      <input type="hidden" name="custo" value="{{ form.cleaned_data.custo|unlocalize }}">
+      <div><label for="novo-preco">Preço que vai valer (R$)</label>
+        <input class="campo" id="novo-preco" type="number" name="preco" min="0.01" step="0.01" required value="{{ sugerido.preco|unlocalize }}"></div>
+      <button class="botao" type="submit">Salvar preço</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% if sugerido %}
+<section class="bloco">
+  <h2>Para onde vai cada real da venda</h2>
+  <svg class="fatias" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+    {% for f in sugerido.fatias %}<rect class="{{ f.chave }}" x="{{ f.inicio|unlocalize }}" width="{{ f.porcento|unlocalize }}" height="6"/>{% endfor %}
+  </svg>
+  <ul class="legenda">
+    {% for f in sugerido.fatias %}<li><i class="{{ f.chave }}"></i>{{ f.rotulo }} <b>{{ f.valor|brl }}</b> ({{ f.porcento|qtd }}%)</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

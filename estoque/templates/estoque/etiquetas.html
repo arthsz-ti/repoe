@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load repoe %}
+{% block titulo %}Etiquetas{% endblock %}
+{% block conteudo %}
+<h1>Etiquetas de gôndola</h1>
+<p class="sub">Diga quantas etiquetas quer de cada produto. O código de barras é o SKU. Até {{ maximo }} por vez.</p>
+{% for m in messages %}<div class="mensagem {{ m.tags }}">{{ m }}</div>{% endfor %}
+<form action="{% url 'imprimir_etiquetas' %}">
+  <section class="bloco">
+    <table>
+      <thead><tr><th>Produto</th><th class="n">Preço</th><th class="n">Etiquetas</th></tr></thead>
+      <tbody>
+      {% for p in produtos %}
+        <tr><td><a href="{% url 'produto' p.sku %}">{{ p.nome }}</a><small>{{ p.sku }} · {{ p.categoria }}</small></td>
+          <td class="n">{{ p.preco|brl }}</td>
+          <td class="n"><input class="campo quantas" type="number" min="0" max="{{ maximo }}" name="qtd-{{ p.sku }}"
+            aria-label="Etiquetas de {{ p.nome }}" {% if p.sku == marcado %}value="1" autofocus{% endif %}></td></tr>
+      {% empty %}<tr><td colspan="3" class="vazio">Nenhum produto com preço.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <p class="acoes fixa"><button class="botao" type="submit">Montar a folha</button></p>
+</form>
+{% endblock %}

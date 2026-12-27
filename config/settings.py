@@ -131,5 +131,13 @@ REPOE = {
     "CICLO_COMPRA_DIAS": int(os.environ.get("REPOE_CICLO_DIAS", 7)),
 }
 
+# Taxas que já vêm preenchidas na calculadora de preço (% do preço de venda).
+REPOE_TAXAS = {
+    "imposto": os.environ.get("REPOE_IMPOSTO", "8"),
+    "cartao": os.environ.get("REPOE_CARTAO", "3"),
+    "despesa": os.environ.get("REPOE_DESPESA", "10"),
+    "lucro": os.environ.get("REPOE_LUCRO", "10"),
+}
+
 # Mostra a dica de usuário de demonstração na tela de login.
 REPOE_DEMO = _bool("REPOE_DEMO", DEBUG)

@@ -88,6 +88,25 @@ def lista_de_compra(itens: list[Item]) -> dict:
         if item.analise.sugestao_compra > 0:
             grupos[item.produto.fornecedor].append(item)
     return {
-        fornecedor: {"itens": lista, "total": sum((i.custo_sugestao for i in lista), Decimal("0"))}
+        fornecedor: {
+            "itens": lista,
+            "total": sum((i.custo_sugestao for i in lista), Decimal("0")),
+            "mensagem": mensagem_pedido(lista),
+        }
         for fornecedor, lista in sorted(grupos.items(), key=lambda kv: kv[0].nome)
     }
+
+
+def _numero(valor: Decimal) -> str:
+    return f"{valor.normalize():f}".replace(".", ",")
+
+
+def mensagem_pedido(itens: list[Item]) -> str:
+    """Texto do pedido, pronto para mandar ao fornecedor. Não leva custo nem saldo."""
+    linhas = [
+        f"• {_numero(i.analise.sugestao_compra)} {i.produto.unidade} de {i.produto.nome}"
+        for i in itens
+    ]
+    return "\n".join(
+        ["Olá! Gostaria de fazer este pedido:", "", *linhas, "", "Pode confirmar preço e entrega?"]
+    )

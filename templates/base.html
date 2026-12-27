@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Repõe{% endblock %} · Repõe</title>
   <link rel="stylesheet" href="{% static 'css/repoe.css' %}">
+  <script src="{% static 'js/repoe.js' %}" defer></script>
   <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -17,6 +18,7 @@
       <a href="{% url 'painel' %}" class="{% if r == 'painel' %}ativo{% endif %}">Painel</a>
       <a href="{% url 'produtos' %}" class="{% if r == 'produtos' or r == 'produto' %}ativo{% endif %}">Produtos</a>
       <a href="{% url 'compras' %}" class="{% if r == 'compras' %}ativo{% endif %}">Lista de compra</a>
+      <a href="{% url 'etiquetas' %}" class="{% if r == 'etiquetas' %}ativo{% endif %}">Etiquetas</a>
       <a href="/api/">API</a>
     </nav>
     {% endwith %}
