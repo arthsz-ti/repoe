@@ -83,3 +83,51 @@ input.campo[type=search] { flex: 1; min-width: 220px; }
         color: var(--verde-escuro); margin-bottom: 16px; }
 .htmx-indicator { opacity: 0; transition: opacity .2s; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+
+/* preço, etiquetas e pedido */
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+.sub + .acoes { margin: -8px 0 18px; }
+.mensagem.error { background: var(--ruptura-bg); color: var(--ruptura); }
+.grade.igual { grid-template-columns: 1fr 1fr; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.campos label, .salvar-preco label { font-size: 12.5px; color: var(--suave); display: block; margin-bottom: 4px; }
+.campos .campo, .salvar-preco .campo { width: 100%; }
+.preco-grande { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin: 0; }
+.preco-grande + .sub { margin-bottom: 12px; }
+.salvar-preco { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 16px; }
+.fatias { display: block; width: 100%; height: 22px; border-radius: 6px; }
+.fatias .custo { fill: #155e45; } .fatias .imposto { fill: #3e4c9a; } .fatias .cartao { fill: #d97706; }
+.fatias .despesa { fill: #8a96a3; } .fatias .lucro { fill: #4db38a; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; padding: 0; margin: 12px 0 0; font-size: 14px; }
+.legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+.legenda .custo { background: #155e45; } .legenda .imposto { background: #3e4c9a; } .legenda .cartao { background: #d97706; }
+.legenda .despesa { background: #8a96a3; } .legenda .lucro { background: #4db38a; }
+.pedido { margin-top: 12px; }
+.pedido summary { cursor: pointer; color: var(--verde); font-weight: 600; padding: 6px 0; }
+.pedido textarea { width: 100%; resize: vertical; margin-top: 6px; }
+.quantas { width: 84px; text-align: right; }
+.acoes.fixa { position: sticky; bottom: 0; padding: 12px 0; background: var(--fundo); margin: 0; }
+.folha { display: grid; grid-template-columns: repeat(auto-fill, 62mm); gap: 3mm; }
+.etiqueta { width: 62mm; height: 36mm; padding: 2.5mm 3mm; background: #ffdf57; color: #111; border: 1px dashed #8a7a2a;
+            display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+            break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.etiqueta h2 { font-size: 11pt; line-height: 1.15; margin: 0; max-height: 2.3em; overflow: hidden; }
+.etiqueta .valor { font-size: 23pt; font-weight: 800; line-height: 1; margin: 0; white-space: nowrap; }
+.etiqueta .valor small { font-size: 11pt; font-weight: 600; }
+.etiqueta .barras { background: #fff; text-align: center; font-size: 7pt; line-height: 1.2; padding: 1mm 0 .3mm; }
+.codigo { display: block; width: 100%; height: 7.5mm; fill: #000; }
+@media (max-width: 760px) {
+  .grade.igual { grid-template-columns: 1fr; }
+  .topo .conteudo { height: auto; flex-wrap: wrap; gap: 6px 16px; padding-top: 10px; padding-bottom: 10px; }
+  .topo nav { order: 3; flex: 1 0 100%; overflow-x: auto; }
+  .topo nav a { white-space: nowrap; }
+  .usuario { margin-left: auto; }
+  .bloco { overflow-x: auto; }
+}
+@page { size: A4; margin: 8mm; }
+@media print {
+  .topo, .nao-imprimir { display: none; }
+  body { background: #fff; }
+  main.conteudo { max-width: none; padding: 0; }
+  .folha { grid-template-columns: repeat(3, 62mm); gap: 2mm; }
+}

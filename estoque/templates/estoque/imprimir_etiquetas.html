@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load repoe %}
+{% block titulo %}Etiquetas para imprimir{% endblock %}
+{% block conteudo %}
+<div class="fornecedor nao-imprimir">
+  <div><h1>{{ etiquetas|length }} etiqueta{{ etiquetas|length|pluralize }}</h1>
+    <p class="sub">Folha A4. Na impressão, deixe a escala em 100%.</p></div>
+  <p class="acoes"><a class="botao secundario" href="{% url 'etiquetas' %}">Voltar</a>
+    <button class="botao" type="button" data-imprimir>Imprimir</button></p>
+</div>
+<div class="folha">
+  {% for p in etiquetas %}
+  <article class="etiqueta">
+    <h2>{{ p.nome }}</h2>
+    <p class="valor">{{ p.preco|brl }}{% if p.unidade != 'un' %}<small>/{{ p.unidade }}</small>{% endif %}</p>
+    <div class="barras">{% codigo_de_barras p.sku %}<span>{{ p.sku }}</span></div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -20,6 +20,9 @@ por fornecedor**, já arredondada para o lote que o fornecedor vende.
 - **Ponto de pedido e estoque de segurança** calculados com o prazo de cada fornecedor e o nível de serviço desejado
 - **Situação de cada produto**: em falta, crítico (acaba antes do pedido chegar), repor, OK, excesso e sem giro
 - **Lista de compra** agrupada por fornecedor, com custo estimado e exportação para CSV (abre direto no Excel)
+- **Pedido pronto para o fornecedor**: o texto com as quantidades, para copiar ou abrir no WhatsApp
+- **Calculadora de preço**: do custo, imposto, cartão, despesa e lucro sai o preço de venda, e para onde vai cada real
+- **Etiquetas de gôndola** em folha A4, com código de barras Code 128 do SKU
 - **Dinheiro parado**: produtos com estoque para meses
 - **Registro de movimentos** (entrada, venda, perda, ajuste de inventário) sem recarregar a página, com HTMX
 - **API REST** completa com autenticação por token, incluindo as **entregas do dia**, consumidas pelo projeto [Rotas](https://github.com/arthsz-ti/rotas-entrega)
@@ -28,6 +31,10 @@ por fornecedor**, já arredondada para o lote que o fornecedor vende.
 | Produtos | Detalhe do produto |
 |---|---|
 | ![Produtos](docs/produtos.png) | ![Produto](docs/produto.png) |
+
+| Calculadora de preço | Etiquetas |
+|---|---|
+| ![Calculadora de preço](docs/preco.png) | ![Etiquetas](docs/etiquetas.png) |
 
 ## Como o cálculo funciona
 
@@ -46,6 +53,14 @@ comprar            = estoque máximo − saldo, arredondado para cima no lote m�
 | Repor | saldo ≤ ponto de pedido |
 | Excesso | cobertura maior que 4 × (prazo + ciclo) e maior que 45 dias |
 | Sem giro | nenhuma venda na janela analisada |
+
+O preço de venda divide o custo pelo que sobra depois das porcentagens, porque imposto, cartão,
+despesa e lucro são cobrados sobre o preço, e não sobre o custo:
+
+```
+preço = custo ÷ (1 − (imposto + cartão + despesa + lucro))
+R$ 42,00 ÷ (1 − 40%) = R$ 70,00      somar 40% ao custo daria R$ 58,80 e comeria o lucro
+```
 
 O motor fica em [`estoque/reposicao.py`](estoque/reposicao.py), em funções puras e sem banco
 de dados, coberto por testes com resultados conhecidos. Janela, nível de serviço e ciclo de
@@ -103,7 +118,7 @@ curl -H "Authorization: Token <token>" http://localhost:8000/api/produtos/LAT-00
 ## Testes e qualidade
 
 ```bash
-pytest          # 39 testes: motor de reposição, saldo, telas, HTMX, API e carga de demonstração
+pytest          # 52 testes: motor de reposição, preço, etiquetas, saldo, telas, HTMX, API e carga de demonstração
 ruff check .
 ```
 
@@ -117,8 +132,9 @@ config/                 settings por variável de ambiente, URLs
 estoque/
 ├── models.py           Fornecedor, Categoria, Produto, Movimento, Entrega
 ├── reposicao.py        previsão de demanda e regras de reposição (funções puras)
+├── precos.py           do custo ao preço de venda (funções puras)
 ├── servicos.py         séries de vendas a partir do banco e lista de compra
-├── views.py            painel, produtos, detalhe, lista de compra, CSV
+├── views.py            painel, produtos, detalhe, preço, etiquetas, lista de compra, CSV
 ├── api.py              Django REST Framework
 ├── templatetags/       formatação em R$ e mini-gráficos SVG
 ├── management/         comando carregar_demo

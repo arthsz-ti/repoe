@@ -90,7 +90,7 @@ def test_telas_exigem_login(client):
     assert reverse("login") in resposta.url
 
 
-@pytest.mark.parametrize("nome", ["painel", "produtos", "compras"])
+@pytest.mark.parametrize("nome", ["painel", "produtos", "compras", "etiquetas"])
 def test_telas_abrem(cliente, leite, nome):
     assert cliente.get(reverse(nome)).status_code == 200
 
@@ -167,3 +167,54 @@ def test_carregar_demo_cria_todas_as_situacoes():
     assert {Situacao.RUPTURA, Situacao.CRITICO, Situacao.REPOR, Situacao.OK} <= situacoes
     assert Entrega.objects.filter(data=timezone.localdate()).count() >= 14
     assert get_user_model().objects.filter(username="demo").exists()
+
+
+def test_calculadora_sugere_e_so_grava_no_post(cliente, leite):
+    url = reverse("preco", args=[leite.sku])
+    taxas = {"custo": "42", "imposto": "8", "cartao": "3", "despesa": "15", "lucro": "14"}
+    r = cliente.get(url, taxas)
+    assert r.context["sugerido"].preco == Decimal("70.00")
+    leite.refresh_from_db()
+    assert leite.preco == Decimal("6")
+    cliente.post(url, {"custo": "42", "preco": "69.90"})
+    leite.refresh_from_db()
+    assert (leite.custo, leite.preco) == (Decimal("42"), Decimal("69.90"))
+    # as taxas da loja seguem para o próximo produto
+    assert cliente.get(url).context["form"]["despesa"].value() == "15"
+
+
+def test_calculadora_com_conta_impossivel_avisa(cliente, leite):
+    r = cliente.get(
+        reverse("preco", args=[leite.sku]),
+        {"custo": "10", "imposto": "50", "cartao": "10", "despesa": "30", "lucro": "10"},
+    )
+    assert "sugerido" not in r.context
+    assert "100% ou mais" in r.content.decode()
+
+
+def test_preco_negativo_nao_grava(cliente, leite):
+    cliente.post(reverse("preco", args=[leite.sku]), {"custo": "4", "preco": "-1"})
+    leite.refresh_from_db()
+    assert leite.preco == Decimal("6")
+
+
+def test_folha_de_etiquetas_respeita_quantidade_e_limite(cliente, leite):
+    url = reverse("imprimir_etiquetas")
+    r = cliente.get(url, {f"qtd-{leite.sku}": "3"})
+    assert r.content.decode().count('class="etiqueta"') == 3
+    r = cliente.get(url, {f"qtd-{leite.sku}": "999999999"})
+    assert len(r.context["etiquetas"]) == 500
+    assert cliente.get(url).status_code == 302
+
+
+def test_pedido_pronto_nao_revela_custo(cliente, leite):
+    Movimento.registrar(leite, "A", 15)
+    grupo = servicos.lista_de_compra(servicos.analisar_produtos())[leite.fornecedor]
+    assert "un de Leite" in grupo["mensagem"]
+    assert "R$" not in grupo["mensagem"]
+    assert "wa.me/?text=Ol%C3%A1" in cliente.get(reverse("compras")).content.decode()
+
+
+@pytest.mark.parametrize("nome", ["etiquetas", "imprimir_etiquetas"])
+def test_etiquetas_exigem_login(client, nome):
+    assert reverse("login") in client.get(reverse(nome)).url

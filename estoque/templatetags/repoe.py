@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+from barcode import Code128
+from barcode.errors import BarcodeError
 from django import template
 from django.utils.safestring import mark_safe
 
@@ -59,5 +61,26 @@ def minigrafico(serie, largura=220, altura=44, referencia=None):
     svg = (
         f'<svg class="mini" viewBox="0 0 {largura} {altura}" width="{largura}" height="{altura}" '
         f'role="img" aria-label="vendas diárias">{"".join(barras)}{linha}</svg>'
+    )
+    return mark_safe(svg)
+
+
+@register.simple_tag
+def codigo_de_barras(texto) -> str:
+    """Code 128 em SVG. Devolve vazio se o texto tiver caractere que o padrão não aceita."""
+    try:
+        modulos = Code128(str(texto)).build()[0]
+    except BarcodeError:
+        return ""
+    barras, inicio = [], 0
+    for grupo in modulos.replace("01", "0 1").replace("10", "1 0").split():
+        if grupo[0] == "1":
+            barras.append(f'<rect x="{inicio}" width="{len(grupo)}" height="30"/>')
+        inicio += len(grupo)
+    # margem branca de 10 módulos de cada lado: sem ela o leitor não acha o começo
+    svg = (
+        f'<svg class="codigo" viewBox="-10 0 {len(modulos) + 20} 30" preserveAspectRatio="none" '
+        f'shape-rendering="crispEdges" role="img" aria-label="código de barras">'
+        f"{''.join(barras)}</svg>"
     )
     return mark_safe(svg)

@@ -1,6 +1,7 @@
 import csv
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F, Q, Sum
@@ -9,8 +10,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import servicos
-from .forms import MovimentoForm
+from . import precos, servicos
+from .forms import CalculoPrecoForm, MovimentoForm, PrecoForm
 from .models import Movimento, Produto
 from .reposicao import Situacao
 
@@ -158,3 +159,70 @@ def compras_csv(request):
                 ]
             )
     return resposta
+
+
+TAXAS = ["imposto", "cartao", "despesa", "lucro"]
+
+
+@login_required
+def preco(request, sku):
+    """Calculadora de preço. GET calcula, POST grava o custo e o preço escolhidos."""
+    p = get_object_or_404(Produto, sku=sku)
+    if request.method == "POST":
+        form = PrecoForm(request.POST, instance=p)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Preço salvo. Já pode imprimir a etiqueta.")
+        else:
+            messages.error(request, "Não salvei: confira o custo e o preço.")
+        return redirect("preco", sku=sku)
+
+    # As taxas são da loja, não do produto: ficam na sessão para o próximo cálculo.
+    iniciais = {**settings.REPOE_TAXAS, **request.session.get("taxas", {}), "custo": p.custo}
+    calculando = "custo" in request.GET
+    form = CalculoPrecoForm(request.GET if calculando else iniciais)
+    contexto = {"produto": p, "form": form}
+    if form.is_valid():
+        d = form.cleaned_data
+        taxas = precos.Taxas(d["imposto"], d["cartao"], d["despesa"])
+        contexto["atual"] = precos.compor(p.preco, d["custo"], taxas) if p.preco else None
+        try:
+            sugerido = precos.sugerir(d["custo"], taxas, d["lucro"])
+        except ValueError as erro:
+            form.add_error(None, str(erro))
+        else:
+            contexto["sugerido"] = precos.compor(sugerido, d["custo"], taxas)
+            if calculando:
+                request.session["taxas"] = {nome: str(d[nome]) for nome in TAXAS}
+    return render(request, "estoque/preco.html", contexto)
+
+
+MAXIMO_ETIQUETAS = 500
+
+
+@login_required
+def etiquetas(request):
+    return render(
+        request,
+        "estoque/etiquetas.html",
+        {
+            "produtos": Produto.objects.filter(ativo=True, preco__gt=0).select_related("categoria"),
+            "marcado": request.GET.get("sku", ""),
+            "maximo": MAXIMO_ETIQUETAS,
+        },
+    )
+
+
+@login_required
+def imprimir_etiquetas(request):
+    """Folha A4 com as etiquetas. A quantidade de cada produto vem em ?qtd-<sku>=N."""
+    lista = []
+    for p in Produto.objects.filter(ativo=True, preco__gt=0):
+        texto = request.GET.get(f"qtd-{p.sku}", "")
+        if texto.isdecimal():
+            # corta aqui: um número absurdo na URL não pode montar uma página gigante
+            lista += [p] * min(int(texto[:4]), MAXIMO_ETIQUETAS - len(lista))
+    if not lista:
+        messages.error(request, "Escolha a quantidade de pelo menos um produto.")
+        return redirect("etiquetas")
+    return render(request, "estoque/imprimir_etiquetas.html", {"etiquetas": lista})
